@@ -1,76 +1,59 @@
-# 🎶 Multiple Playlist Deleter
+# Multiple Playlist Deleter (2026 Güncel Fork)
 
-![Demo image](https://multiple-playlist-deleter-markkop.vercel.app/ogimage.jpeg)
+Spotify'da birden fazla çalma listesini tek seferde seçip silmeye yarayan **[Markkop/Multiple-Playlist-deleter](https://github.com/Markkop/Multiple-Playlist-deleter)** projesinin güncel ve çalışır hâlidir.
 
-I've been a long-time user of [mixkeepr](https://mixkeepr.com/) for saving my weekly music recommendations. However, I ended up with a lot of unused playlists and was unable to delete them all at once using Spotify.
+> **Not:** Bu araç yalnızca seçtiğin çalma listelerini siler; **Beğenilen Şarkılar**, takip edilen sanatçılar ve kayıtlı albümlere dokunmaz.
 
-To solve this problem, I created a tool with the help of AI to delete multiple playlists easily.
+## Orijinal Projeye Göre Yapılan Düzeltmeler
 
-## Demo
+Spotify'ın **Şubat 2026** Web API güncellemesi sonrasında orijinal depo çalışmaz hâle geldiği için `src/pages/index.tsx` dosyasında şu değişiklikler yapıldı:
 
-https://multiple-playlist-deleter-markkop.vercel.app/
+* **Yeni silme ucu:** Kaldırılan `DELETE /playlists/{id}/followers` (`spotifyApi.unfollowPlaylist`) yerine güncel `DELETE /v1/me/library?uris=...` ucu kullanıldı.
+* **Toplu (batch) silme:** `429 API rate limit exceeded` hatasını önlemek için silme istekleri tek tek değil, Spotify'ın desteklediği **40'arlı paketler** hâlinde gönderiliyor.
+* **Rate limit koruması:** `429` yanıtı alınırsa `Retry-After` başlığına göre otomatik beklenip tekrar deneniyor; paketler arasına 1 saniye gecikme eklendi.
+* **Redirect URI:** Spotify artık `localhost` kabul etmediği için kurulumda `http://127.0.0.1:3000/` kullanılıyor.
 
-## Usage
+## Kurulum
 
-1. Click the "Authorize Multiple Playlist Deleter" link to authenticate with your Spotify account.
-2. After authorization, you'll be redirected back to the app logged in.
-3. Click the "Load Playlists" button to fetch your playlists.
-4. Select the playlists you want to delete by clicking on them.
-5. Click the "Delete Selected Playlists" button to delete the selected playlists.
+### 1. Spotify Developer Uygulaması Oluştur
+1. [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) adresine girip **Create app** butonuna tıkla.
+2. **Redirect URIs** alanına tam olarak şunu ekle (sondaki `/` dahil):
+   ```text
+   [http://127.0.0.1:3000/](http://127.0.0.1:3000/)
+   ```
+3. Sözleşmeyi onaylayıp kaydet, ardından **Settings** bölümünden **Client ID** ve **Client Secret** bilgilerini kopyala.
 
-## Prerequisites
-
-Before you begin, ensure you have met the following requirements:
-
-- You have a Spotify account
-
-To run this project on your local machine, you also must have the following installed:
-
-- You have registered a new Spotify app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard/applications)
-- You have installed Node.js and npm
-
-## Installation
-
-1. Clone this repository:
-
+### 2. Projeyi İndir ve Bağımlılıkları Kur
 ```bash
-git clone git@github.com:Markkop/Multiple-Playlist-deleter.git
-```
-
-2. Change into the project directory:
-
-```bash
+git clone [https://github.com/gecekrinker/Multiple-Playlist-deleter.git](https://github.com/gecekrinker/Multiple-Playlist-deleter.git)
 cd Multiple-Playlist-deleter
-```
-
-3. Install the dependencies:
-
-```bash
 npm install
 ```
 
-4. Create a `.env.local` file in the root of the project and add your Spotify app credentials:
+### 3. `.env.local` Dosyasını Oluştur
+Projenin ana klasöründe `.env.local` adında bir dosya oluştur ve kendi bilgilerini **alt alta**, tırnaksız ve `=` etrafında boşluk olmadan yapıştır:
 
-```bash
-SPOTIFY_CLIENT_ID=your_client_id
-SPOTIFY_CLIENT_SECRET=your_client_secret
-SPOTIFY_REDIRECT_URI=http://localhost:3000/
+```env
+SPOTIFY_CLIENT_ID=kendi_client_id_bilgin
+SPOTIFY_CLIENT_SECRET=kendi_client_secret_bilgin
+SPOTIFY_REDIRECT_URI=[http://127.0.0.1:3000/](http://127.0.0.1:3000/)
 ```
 
-Replace `your_client_id` and `your_client_secret` with the values from your Spotify app.
+*(Windows'ta Not Defteri kullanıyorsan dosya adının `.env.local.txt` olarak kaydedilmediğinden emin ol.)*
 
-5. Start the development server:
-
+### 4. Uygulamayı Çalıştır
 ```bash
 npm run dev
 ```
 
-6. Open your browser and navigate to [http://localhost:3000](http://localhost:3000).
+Tarayıcıda **`http://127.0.0.1:3000`** adresini aç:
+1. **Authorize Multiple Playlist Deleter** butonuna tıklayıp Spotify girişini onayla.
+2. **Load Playlists** ile çalma listelerini getir.
+3. Silmek istediğin listeleri seç (masaüstünde fareyle tıklayıp sürükleyerek çoklu seçim yapabilirsin) ve **Delete Selected Playlists** butonuna bas.
 
-## Contributing
+## Güvenlik ve Kurtarma Notları
+* İşin bittiğinde Spotify Developer Dashboard'dan oluşturduğun uygulamayı silebilir veya **Client Secret** anahtarını **Rotate** ederek yenileyebilirsin.
+* Yanlışlıkla bir çalma listesini silersen, Spotify'ın hesap ayarlarındaki **Çalma listelerini kurtar** bölümünden sınırlı bir süre içinde geri getirebilirsin.
 
-If you want to contribute to this project, please open an issue or submit a pull request.
-
-## License
-
-This project is licensed under the MIT License.
+## Lisans ve Teşekkür
+Bu proje [Markkop/Multiple-Playlist-deleter](https://github.com/Markkop/Multiple-Playlist-deleter) deposunun fork'udur.
