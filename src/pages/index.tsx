@@ -75,9 +75,39 @@ export default function Home() {
   }
 
   async function deleteSelectedPlaylists() {
-    for (const playlistId of selectedPlaylists) {
-      await spotifyApi.unfollowPlaylist(playlistId);
+    const ids = Array.from(selectedPlaylists);
+    const token = spotifyApi.getAccessToken();
+
+    for (let i = 0; i < ids.length; i += 40) {
+      const batch = ids.slice(i, i + 40);
+      const uris = batch.map((id) => `spotify:playlist:${id}`).join(",");
+
+      const res = await fetch(
+        `https://api.spotify.com/v1/me/library?uris=${encodeURIComponent(uris)}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (res.status === 429) {
+        const retryAfter = Number(res.headers.get("Retry-After") || 5);
+        await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
+        i -= 40;
+        continue;
+      }
+
+      if (!res.ok) {
+        throw new Error(
+          `Spotify silme hatası: ${res.status} ${await res.text()}`
+        );
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
+
     setSelectedPlaylists(new Set());
     await loadUserPlaylists();
   }
@@ -223,7 +253,7 @@ export default function Home() {
           <div className="container mx-auto max-w-screen-lg flex justify-center items-center gap-8 md:gap-6">
             {[
               {
-                href: "https://github.com/MarkKop",
+                href: "https://github.com/Markkop",
                 src: "/icons/github.svg",
                 alt: "GitHub icon",
               },
